@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최대공약수 & 최소공배수 계산기</title>
+    <!-- Tailwind CSS (예쁜 디자인을 위해 사용) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-indigo-50 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-indigo-100">
+        <h1 class="text-2xl font-black mb-2 text-center text-indigo-700">🧮 수학 계산기</h1>
+        <p class="text-center text-gray-500 mb-6 text-sm">최대공약수(GCD) & 최소공배수(LCM)</p>
+        
+        <div class="space-y-4">
+            <div>
+                <label for="num1" class="block text-sm font-bold text-gray-700 mb-1">첫 번째 수</label>
+                <input type="number" id="num1" placeholder="예: 24" class="w-full border-2 border-gray-200 rounded-lg p-3 focus:outline-none focus:border-indigo-500 transition-colors" min="1">
+            </div>
+            <div>
+                <label for="num2" class="block text-sm font-bold text-gray-700 mb-1">두 번째 수</label>
+                <input type="number" id="num2" placeholder="예: 36" class="w-full border-2 border-gray-200 rounded-lg p-3 focus:outline-none focus:border-indigo-500 transition-colors" min="1">
+            </div>
+            <button onclick="calculateAndShow()" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 active:bg-indigo-800 transition-colors shadow-md mt-2">
+                계산하기 🚀
+            </button>
+        </div>
+
+        <!-- 결과 출력 영역 -->
+        <div id="result-box" class="mt-8 hidden opacity-0 transition-opacity duration-500">
+            <div class="bg-indigo-100 rounded-lg p-4 mb-4 border border-indigo-200">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold text-indigo-800">🔹 최대공약수 (GCD)</span>
+                    <span id="gcd-result" class="text-xl font-black text-indigo-600"></span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-indigo-800">🔸 최소공배수 (LCM)</span>
+                    <span id="lcm-result" class="text-xl font-black text-indigo-600"></span>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                <h3 class="text-sm font-bold text-gray-700 mb-2 flex items-center">
+                    <span class="mr-1">💡</span> 유클리드 호제법 풀이 과정
+                </h3>
+                <div id="steps-area" class="text-sm text-gray-600 font-mono space-y-1">
+                    <!-- 풀이 과정이 여기에 들어갑니다 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateAndShow() {
+            // 입력값 가져오기
+            const num1Input = document.getElementById('num1').value;
+            const num2Input = document.getElementById('num2').value;
+            
+            let a = parseInt(num1Input);
+            let b = parseInt(num2Input);
+
+            // 입력값 검증
+            if (isNaN(a) || isNaN(b) || a < 1 || b < 1) {
+                alert("1 이상의 자연수를 양쪽에 모두 입력해주세요!");
+                return;
+            }
+
+            // 화면에 표시할 풀이 과정 저장용 배열
+            let steps = [];
+            
+            // 원래 숫자 기억하기 (최소공배수 계산을 위해)
+            const originalA = a;
+            const originalB = b;
+
+            // 유클리드 호제법 로직
+            if (a < b) {
+                let temp = a;
+                a = b;
+                b = temp;
+            }
+
+            while (b > 0) {
+                let quotient = Math.floor(a / b); // 몫
+                let remainder = a % b;            // 나머지
+                
+                steps.push(`${a} ÷ ${b} = ${quotient} ... 나머지 <strong>${remainder}</strong>`);
+                
+                a = b;
+                b = remainder;
+            }
+            steps.push(`<span class="text-indigo-600 font-bold mt-2 block">➡️ 나머지가 0이므로 최대공약수는 ${a}입니다.</span>`);
+
+            const gcd = a; // 최대공약수
+            const lcm = (originalA * originalB) / gcd; // 최소공배수 공식
+
+            // 화면에 결과 업데이트
+            document.getElementById('gcd-result').innerText = gcd;
+            document.getElementById('lcm-result').innerText = lcm;
+            document.getElementById('steps-area').innerHTML = steps.join('<br>');
+
+            // 결과 박스 보여주기
+            const resultBox = document.getElementById('result-box');
+            resultBox.classList.remove('hidden');
+            // 약간의 딜레이를 주어 부드럽게 나타나게 함
+            setTimeout(() => {
+                resultBox.classList.remove('opacity-0');
+            }, 50);
+        }
+    </script>
+</body>
+</html>
